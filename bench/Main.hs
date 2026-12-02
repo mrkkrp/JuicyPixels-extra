@@ -1,8 +1,9 @@
 module Main (main) where
 
 import Codec.Picture
-import Codec.Picture.Extra
 import Criterion.Main
+
+import Codec.Picture.Extra
 
 main :: IO ()
 main =

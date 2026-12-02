@@ -76,7 +76,10 @@ scaleBilinear width height img@Image{..}
                     δx = xf - fromIntegral x
                     δy = yf - fromIntegral y
                     pixelAt' i j =
-                      pixelAt img (min (pred imageWidth) i) (min (pred imageHeight) j)
+                      pixelAt
+                        img
+                        (min (pred imageWidth) i)
+                        (min (pred imageHeight) j)
                 writePixel mimg x' y' $
                   mulp (pixelAt' x y) ((1 - δx) * (1 - δy))
                     `addp` mulp (pixelAt' (x + 1) y) (δx * (1 - δy))
@@ -84,19 +87,45 @@ scaleBilinear width height img@Image{..}
                     `addp` mulp (pixelAt' (x + 1) (y + 1)) (δx * δy)
                 go (x' + 1) y'
       go 0 0
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelRGBA16 -> Image M.PixelRGBA16 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelRGBA8 -> Image M.PixelRGBA8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelCMYK16 -> Image M.PixelCMYK16 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelCMYK8 -> Image M.PixelCMYK8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelYCbCr8 -> Image M.PixelYCbCr8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelRGB16 -> Image M.PixelRGB16 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelYCbCrK8 -> Image M.PixelYCbCrK8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelRGB8 -> Image M.PixelRGB8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelYA16 -> Image M.PixelYA16 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.PixelYA8 -> Image M.PixelYA8 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.Pixel32 -> Image M.Pixel32 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.Pixel16 -> Image M.Pixel16 #-}
-{-# SPECIALIZE scaleBilinear :: Int -> Int -> Image M.Pixel8 -> Image M.Pixel8 #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelRGBA16 -> Image M.PixelRGBA16
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelRGBA8 -> Image M.PixelRGBA8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelCMYK16 -> Image M.PixelCMYK16
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelCMYK8 -> Image M.PixelCMYK8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelYCbCr8 -> Image M.PixelYCbCr8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelRGB16 -> Image M.PixelRGB16
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelYCbCrK8 -> Image M.PixelYCbCrK8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelRGB8 -> Image M.PixelRGB8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelYA16 -> Image M.PixelYA16
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.PixelYA8 -> Image M.PixelYA8
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.Pixel32 -> Image M.Pixel32
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.Pixel16 -> Image M.Pixel16
+  #-}
+{-# SPECIALIZE scaleBilinear ::
+  Int -> Int -> Image M.Pixel8 -> Image M.Pixel8
+  #-}
 
 mulp :: (Pixel a, Integral (PixelBaseComponent a)) => a -> Float -> a
 mulp pixel x = colorMap (floor . (* x) . fromIntegral) pixel
@@ -115,13 +144,14 @@ addp = mixWith (const f)
   where
     f x y =
       fromIntegral $
-        (maxBound :: PixelBaseComponent a) `min` (fromIntegral x + fromIntegral y)
+        (maxBound :: PixelBaseComponent a)
+          `min` (fromIntegral x + fromIntegral y)
 {-# INLINE addp #-}
 
 -- | Crop an image. If the supplied coordinates are greater than the size of
 -- the image, the image boundaries are used instead.
 crop ::
-  (Pixel a) =>
+  Pixel a =>
   -- | Index (X axis) of first pixel to include
   Int ->
   -- | Index (Y axis) of first pixel to include
@@ -151,20 +181,30 @@ trim :: (Pixel a, Eq (PixelBaseComponent a)) => Image a -> Image a
 trim img@Image{..} = crop left top width height img
   where
     isInvisible p = pixelOpacity p == 0
-    isInvisibleRow y = all isInvisible $ flip (pixelAt img) y <$> [0 .. imageWidth - 1]
-    isInvisibleCol x = all isInvisible $ pixelAt img x <$> [0 .. imageHeight - 1]
+    isInvisibleRow y =
+      all isInvisible $ flip (pixelAt img) y <$> [0 .. imageWidth - 1]
+    isInvisibleCol x =
+      all isInvisible $ pixelAt img x <$> [0 .. imageHeight - 1]
 
     top = fromMaybe 0 (find (not . isInvisibleRow) [0 .. imageHeight - 1])
-    bottom = fromMaybe 0 (find (not . isInvisibleRow) [imageHeight - 1, imageHeight - 2 .. 0]) + 1
+    bottom =
+      fromMaybe
+        0
+        (find (not . isInvisibleRow) [imageHeight - 1, imageHeight - 2 .. 0])
+        + 1
     height = bottom - top
 
     left = fromMaybe 0 (find (not . isInvisibleCol) [0 .. imageWidth - 1])
-    right = fromMaybe 0 (find (not . isInvisibleCol) [imageWidth - 1, imageWidth - 2 .. 1]) + 1
+    right =
+      fromMaybe
+        0
+        (find (not . isInvisibleCol) [imageWidth - 1, imageWidth - 2 .. 1])
+        + 1
     width = right - left
 {-# INLINEABLE trim #-}
 
 -- | Flip an image horizontally.
-flipHorizontally :: (Pixel a) => Image a -> Image a
+flipHorizontally :: Pixel a => Image a -> Image a
 flipHorizontally img@Image{..} =
   generateImage gen imageWidth imageHeight
   where
@@ -172,7 +212,7 @@ flipHorizontally img@Image{..} =
 {-# INLINEABLE flipHorizontally #-}
 
 -- | Flip an image vertically.
-flipVertically :: (Pixel a) => Image a -> Image a
+flipVertically :: Pixel a => Image a -> Image a
 flipVertically img@Image{..} =
   generateImage gen imageWidth imageHeight
   where
@@ -180,7 +220,7 @@ flipVertically img@Image{..} =
 {-# INLINEABLE flipVertically #-}
 
 -- | Rotate an image to the left by 90°.
-rotateLeft90 :: (Pixel a) => Image a -> Image a
+rotateLeft90 :: Pixel a => Image a -> Image a
 rotateLeft90 img@Image{..} =
   generateImage gen imageHeight imageWidth
   where
@@ -188,7 +228,7 @@ rotateLeft90 img@Image{..} =
 {-# INLINEABLE rotateLeft90 #-}
 
 -- | Rotate an image to the right by 90°.
-rotateRight90 :: (Pixel a) => Image a -> Image a
+rotateRight90 :: Pixel a => Image a -> Image a
 rotateRight90 img@Image{..} =
   generateImage gen imageHeight imageWidth
   where
@@ -198,7 +238,7 @@ rotateRight90 img@Image{..} =
 -- | Rotate an image by 180°, i.e. flip both vertically and horizontally.
 --
 -- @since 0.2.0
-rotate180 :: (Pixel a) => Image a -> Image a
+rotate180 :: Pixel a => Image a -> Image a
 rotate180 img@(Image w h _) = generateImage g w h
   where
     g x y = pixelAt img (w - 1 - x) (h - 1 - y)
@@ -208,10 +248,10 @@ rotate180 img@(Image w h _) = generateImage g w h
 -- are of different heights, the smallest height is used.
 --
 -- @since 0.2.0
-beside :: (Pixel a) => [Image a] -> Image a
+beside :: Pixel a => [Image a] -> Image a
 beside = foldl1' go
   where
-    go :: (Pixel a) => Image a -> Image a -> Image a
+    go :: Pixel a => Image a -> Image a -> Image a
     go img1@(Image w1 h1 _) img2@(Image w2 h2 _) =
       generateImage g (w1 + w2) h
       where
@@ -225,10 +265,10 @@ beside = foldl1' go
 -- images are of different widths, the smallest width is used.
 --
 -- @since 0.2.0
-below :: (Pixel a) => [Image a] -> Image a
+below :: Pixel a => [Image a] -> Image a
 below = foldl1' go
   where
-    go :: (Pixel a) => Image a -> Image a -> Image a
+    go :: Pixel a => Image a -> Image a -> Image a
     go img1@(Image w1 h1 _) img2@(Image w2 h2 _) =
       generateImage g w (h1 + h2)
       where
@@ -241,7 +281,7 @@ below = foldl1' go
 -- | Make an image a perfect square by adding filler around it.
 --
 -- @since 0.6.0
-square :: (Pixel a) => a -> Image a -> Image a
+square :: Pixel a => a -> Image a -> Image a
 square filler img@Image{..} =
   if imageWidth == imageHeight
     then img
