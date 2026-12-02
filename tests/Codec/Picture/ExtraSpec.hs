@@ -7,11 +7,12 @@ module Codec.Picture.ExtraSpec
 where
 
 import Codec.Picture
-import Codec.Picture.Extra
 import Control.Monad
 import Data.Function (on)
 import Foreign (Storable)
 import Test.Hspec
+
+import Codec.Picture.Extra
 
 main :: IO ()
 main = hspec spec
@@ -105,7 +106,8 @@ trimSpec = do
         "data-examples/macaque-transparent-cropped.png"
   context "when passing a fully transparent image" $
     it "returns an empty image" $ do
-      (Right (ImageRGBA8 original)) <- readImage "data-examples/fully-transparent.png"
+      (Right (ImageRGBA8 original)) <-
+        readImage "data-examples/fully-transparent.png"
       let trimmed = trim original
       imageWidth trimmed `shouldBe` 1
       imageHeight trimmed `shouldBe` 1
@@ -188,12 +190,14 @@ squareSpec = do
         "data-examples/macaque-transparent.png"
   context "when we pass a non-square image" $ do
     it "adds the required filler to wider than heigh image" $ do
-      (Right (ImageRGB8 original)) <- readImage "data-examples/macaque-beside.png"
+      (Right (ImageRGB8 original)) <-
+        readImage "data-examples/macaque-beside.png"
       let squared = square (PixelRGB8 0 0 0) original
       imageWidth squared `shouldBe` 1024
       imageHeight squared `shouldBe` 1024
     it "adds the required filler to higher than wide image" $ do
-      (Right (ImageRGB8 original)) <- readImage "data-examples/macaque-below.png"
+      (Right (ImageRGB8 original)) <-
+        readImage "data-examples/macaque-below.png"
       let squared = square (PixelRGB8 0 0 0) original
       imageWidth squared `shouldBe` 1024
       imageHeight squared `shouldBe` 1024
