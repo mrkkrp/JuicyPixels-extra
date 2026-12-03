@@ -1,82 +1,104 @@
-cabal-version:   2.4
-name:            JuicyPixels-extra
-version:         0.6.0
-license:         BSD-3-Clause
-license-file:    LICENSE.md
-maintainer:      Mark Karpov <markkarpov92@gmail.com>
-author:          Mark Karpov <markkarpov92@gmail.com>
-tested-with:     ghc ==9.10.3 ghc ==9.12.4 ghc ==9.14.1
-homepage:        https://github.com/mrkkrp/JuicyPixels-extra
-bug-reports:     https://github.com/mrkkrp/JuicyPixels-extra/issues
-synopsis:        Efficiently scale, crop, flip images with JuicyPixels
-description:     Efficiently scale, crop, flip images with JuicyPixels.
-category:        Graphics, Image
-build-type:      Simple
-data-files:      data-examples/*.png
+cabal-version: 2.4
+name: JuicyPixels-extra
+version: 0.6.0
+license: BSD-3-Clause
+license-file: LICENSE.md
+maintainer: Mark Karpov <markkarpov92@gmail.com>
+author: Mark Karpov <markkarpov92@gmail.com>
+tested-with:
+  ghc ==9.10.3
+  ghc ==9.12.4
+  ghc ==9.14.1
+
+homepage: https://github.com/mrkkrp/JuicyPixels-extra
+bug-reports: https://github.com/mrkkrp/JuicyPixels-extra/issues
+synopsis: Efficiently scale, crop, flip images with JuicyPixels
+description: Efficiently scale, crop, flip images with JuicyPixels.
+category: Graphics, Image
+build-type: Simple
+data-files: data-examples/*.png
 extra-doc-files:
-    CHANGELOG.md
-    README.md
+  CHANGELOG.md
+  README.md
 
 source-repository head
-    type:     git
-    location: https://github.com/mrkkrp/JuicyPixels-extra.git
+  type: git
+  location: https://github.com/mrkkrp/JuicyPixels-extra.git
 
 flag dev
-    description: Turn on development settings.
-    default:     False
-    manual:      True
+  description: Turn on development settings.
+  default: False
+  manual: True
 
 library
-    exposed-modules:  Codec.Picture.Extra
-    default-language: GHC2021
-    build-depends:
-        base >=4.15 && <5,
-        JuicyPixels >=3.2.6.4 && <3.4
+  exposed-modules: Codec.Picture.Extra
+  default-language: GHC2021
+  build-depends:
+    base >=4.15 && <5,
+    JuicyPixels >=3.2.6.4 && <3.4,
 
-    if flag(dev)
-        ghc-options:
-            -Wall -Werror -Wredundant-constraints -Wpartial-fields
-            -Wunused-packages -haddock -Winvalid-haddock
-
-    else
-        ghc-options: -O2 -Wall
+  if flag(dev)
+    ghc-options:
+      -Wall
+      -Werror
+      -Wredundant-constraints
+      -Wpartial-fields
+      -Wunused-packages
+      -haddock
+      -Winvalid-haddock
+  else
+    ghc-options:
+      -O2
+      -Wall
 
 test-suite tests
-    type:               exitcode-stdio-1.0
-    main-is:            Spec.hs
-    build-tool-depends: hspec-discover:hspec-discover >=2 && <3
-    hs-source-dirs:     tests
-    other-modules:      Codec.Picture.ExtraSpec
-    default-language:   GHC2021
-    build-depends:
-        base >=4.15 && <5,
-        JuicyPixels >=3.2.6.4 && <3.4,
-        JuicyPixels-extra,
-        hspec >=2.0
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  build-tool-depends: hspec-discover:hspec-discover >=2 && <3
+  hs-source-dirs: tests
+  other-modules: Codec.Picture.ExtraSpec
+  default-language: GHC2021
+  build-depends:
+    base >=4.15 && <5,
+    hspec >=2.0,
+    JuicyPixels >=3.2.6.4 && <3.4,
+    JuicyPixels-extra,
 
-    if flag(dev)
-        ghc-options:
-            -Wall -Werror -Wredundant-constraints -Wpartial-fields
-            -Wunused-packages -haddock -Winvalid-haddock
-
-    else
-        ghc-options: -O2 -Wall
+  if flag(dev)
+    ghc-options:
+      -Wall
+      -Werror
+      -Wredundant-constraints
+      -Wpartial-fields
+      -Wunused-packages
+      -haddock
+      -Winvalid-haddock
+  else
+    ghc-options:
+      -O2
+      -Wall
 
 benchmark bench
-    type:             exitcode-stdio-1.0
-    main-is:          Main.hs
-    hs-source-dirs:   bench
-    default-language: GHC2021
-    build-depends:
-        base >=4.15 && <5,
-        JuicyPixels >=3.2.6.4 && <3.4,
-        JuicyPixels-extra,
-        criterion >=0.6.2.1 && <1.7
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  hs-source-dirs: bench
+  default-language: GHC2021
+  build-depends:
+    base >=4.15 && <5,
+    criterion >=0.6.2.1 && <1.7,
+    JuicyPixels >=3.2.6.4 && <3.4,
+    JuicyPixels-extra,
 
-    if flag(dev)
-        ghc-options:
-            -Wall -Werror -Wredundant-constraints -Wpartial-fields
-            -Wunused-packages -haddock -Winvalid-haddock
-
-    else
-        ghc-options: -O2 -Wall
+  if flag(dev)
+    ghc-options:
+      -Wall
+      -Werror
+      -Wredundant-constraints
+      -Wpartial-fields
+      -Wunused-packages
+      -haddock
+      -Winvalid-haddock
+  else
+    ghc-options:
+      -O2
+      -Wall
