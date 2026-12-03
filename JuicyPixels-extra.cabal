@@ -30,16 +30,16 @@ flag dev
   default: False
   manual: True
 
-library
-  exposed-modules: Codec.Picture.Extra
+common shared
   default-language: GHC2021
   build-depends:
     base >=4.15 && <5,
     JuicyPixels >=3.2.6.4 && <3.4,
 
+  ghc-options: -Wall
+
   if flag(dev)
     ghc-options:
-      -Wall
       -Werror
       -Wredundant-constraints
       -Wpartial-fields
@@ -47,58 +47,28 @@ library
       -haddock
       -Winvalid-haddock
   else
-    ghc-options:
-      -O2
-      -Wall
+    ghc-options: -O2
+
+library
+  import: shared
+  exposed-modules: Codec.Picture.Extra
 
 test-suite tests
+  import: shared
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   build-tool-depends: hspec-discover:hspec-discover >=2 && <3
   hs-source-dirs: tests
   other-modules: Codec.Picture.ExtraSpec
-  default-language: GHC2021
   build-depends:
-    base >=4.15 && <5,
     hspec >=2.0,
-    JuicyPixels >=3.2.6.4 && <3.4,
     JuicyPixels-extra,
 
-  if flag(dev)
-    ghc-options:
-      -Wall
-      -Werror
-      -Wredundant-constraints
-      -Wpartial-fields
-      -Wunused-packages
-      -haddock
-      -Winvalid-haddock
-  else
-    ghc-options:
-      -O2
-      -Wall
-
 benchmark bench
+  import: shared
   type: exitcode-stdio-1.0
   main-is: Main.hs
   hs-source-dirs: bench
-  default-language: GHC2021
   build-depends:
-    base >=4.15 && <5,
     criterion >=0.6.2.1 && <1.7,
-    JuicyPixels >=3.2.6.4 && <3.4,
     JuicyPixels-extra,
-
-  if flag(dev)
-    ghc-options:
-      -Wall
-      -Werror
-      -Wredundant-constraints
-      -Wpartial-fields
-      -Wunused-packages
-      -haddock
-      -Winvalid-haddock
-  else
-    ghc-options:
-      -O2
-      -Wall
